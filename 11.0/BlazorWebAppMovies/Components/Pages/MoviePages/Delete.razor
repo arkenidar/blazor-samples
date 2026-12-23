@@ -39,7 +39,7 @@
         </dl>
         <EditForm method="post" Model="movie" OnValidSubmit="DeleteMovie" FormName="delete" Enhance>
             <button type="submit" class="btn btn-danger" disabled="@(movie is null)">Delete</button> |
-            <a href="/movies">Back to List</a>
+            <a href="movies">Back to List</a>
         </EditForm>
     }
 </div>
@@ -66,6 +66,6 @@
         using var context = DbFactory.CreateDbContext();
         context.Movie.Remove(movie!);
         await context.SaveChangesAsync();
-        NavigationManager.NavigateTo("/movies");
+        NavigationManager.NavigateTo("movies");
     }
 }

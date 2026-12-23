@@ -46,7 +46,7 @@
 </div>
 
 <div>
-    <a href="/movies">Back to List</a>
+    <a href="movies">Back to List</a>
 </div>
 
 @code {
@@ -61,6 +61,6 @@
         using var context = DbFactory.CreateDbContext();
         context.Movie.Add(Movie);
         await context.SaveChangesAsync();
-        NavigationManager.NavigateTo("/movies");
+        NavigationManager.NavigateTo("movies");
     }
 }
