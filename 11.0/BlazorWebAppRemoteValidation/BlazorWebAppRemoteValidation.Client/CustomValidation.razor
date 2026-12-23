@@ -1,0 +1,53 @@
+@implements IDisposable
+
+@code {
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
+
+    private ValidationMessageStore messages = default!;
+
+    protected override void OnInitialized()
+    {
+        ArgumentNullException.ThrowIfNull(CurrentEditContext);
+
+        messages = new(CurrentEditContext);
+        CurrentEditContext.OnValidationRequested += HandleValidationRequested;
+        CurrentEditContext.OnFieldChanged += HandleFieldChanged;
+    }
+
+    public void DisplayErrors(IDictionary<string, string[]> errors)
+    {
+        foreach (var (fieldName, fieldMessages) in errors)
+        {
+            messages.Add(CurrentEditContext!.Field(fieldName), fieldMessages);
+        }
+
+        CurrentEditContext!.NotifyValidationStateChanged();
+    }
+
+    public void ClearErrors()
+    {
+        messages.Clear();
+        CurrentEditContext!.NotifyValidationStateChanged();
+    }
+
+    private void HandleValidationRequested(
+        object? sender, ValidationRequestedEventArgs e) =>
+        ClearErrors();
+
+    private void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        messages.Clear(e.FieldIdentifier);
+        CurrentEditContext!.NotifyValidationStateChanged();
+    }
+
+    public void Dispose()
+    {
+        if (CurrentEditContext is not null)
+        {
+            CurrentEditContext.OnValidationRequested -=
+                HandleValidationRequested;
+            CurrentEditContext.OnFieldChanged -= HandleFieldChanged;
+        }
+    }
+}
