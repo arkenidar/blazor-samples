@@ -17,6 +17,12 @@ builder.Services.AddRazorComponents()
 
 var app = builder.Build();
 
+var pathBase = builder.Configuration["PathBase"];
+if (!string.IsNullOrEmpty(pathBase))
+{
+    app.UsePathBase(pathBase);
+}
+
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
